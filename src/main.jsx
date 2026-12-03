@@ -24,9 +24,12 @@ const stateLawProfiles={
  ],
 
  'Massachusetts':[
-  {topic:'Personal-information security and breach response',authority:'M.G.L. c. 93H; 201 CMR 17.00',why:'Assess whether the business owns or licenses Massachusetts residents’ personal information. If covered, document a written information-security program, safeguards, vendor oversight, and breach-response responsibilities.',url:'https://www.mass.gov/info-details/201-cmr-1700-standards-for-the-protection-of-personal-information-of-residents-of-the-commonwealth'},
-  {topic:'Drug / controlled-substance activities',authority:'M.G.L. c. 94C; implementing regulations including 105 CMR 700.00',why:'If the project handles controlled substances, dispensing, distribution, or related regulated activity, map the exact role and confirm state registration/licensing and handling requirements.',url:'https://www.mass.gov/lists/laws-regulations-policies-and-guidelines'},
-  {topic:'Telehealth / clinical service model',authority:'State professional-practice statutes and board regulations; M.G.L. c. 175, § 47MM concerns insurance coverage',why:'If clinicians provide care through the product, verify the applicable professional board rules, licensure, standard of care, prescribing, documentation, and payer requirements. Do not treat the insurance coverage statute alone as a complete practice rule.',url:'https://www.mass.gov/lists/laws-regulations-policies-and-guidelines'}
+  {topic:'Personal-information security and breach response',authority:'M.G.L. c. 93H; 201 CMR 17.00',why:'If the organization owns or licenses covered personal information about Massachusetts residents, maintain a written information security program, assess administrative, technical, and physical safeguards, oversee service providers, and establish incident escalation and notice procedures. This is a personal-information security and breach framework, not a comprehensive health-data privacy statute.',url:'https://www.mass.gov/info-details/201-cmr-1700-standards-for-the-protection-of-personal-information-of-residents-of-the-commonwealth',when:'privacy'},
+  {topic:'Medical-record custody, access, and patient rights',authority:'M.G.L. c. 111, §§ 70 and 70E; additional protections may apply under c. 123, § 36 and c. 112, § 172A',why:'If the company operates a hospital, clinic, provider service, or technology used by one, identify who is the legal record custodian, who responds to patient access requests, what retention and destruction rules apply, and which confidentiality protections govern the particular record type. Section 70 addresses hospital and clinic records; do not assume it applies identically to every software vendor or independent practice.',url:'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter111/Section70',when:'clinical'},
+  {topic:'Sensitive reproductive, IVF, and gender-affirming health information',authority:'M.G.L. c. 111, § 70I (added by St. 2025, c. 16, § 12; effective November 5, 2025)',why:'If the business electronically stores or maintains covered medical information relating to abortion or abortion-related care, in vitro fertilization, or gender-affirming health care on behalf of a provider, insurer, pharmaceutical company, pharmacy benefit manager, contractor, or employer, assess the statute’s access-control and out-of-state disclosure restrictions. It requires written patient authorization for specified access and out-of-state processing, subject to statutory exceptions. Build segregation, role-based access, consent capture, and audit trails where the statute applies; do not assume it covers every health-data product.',url:'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter111/Section70I',when:'privacy'},
+  {topic:'Telehealth delivery and payer coverage',authority:'211 CMR 52.02 and 52.16; profession-specific statutes and Board of Registration rules',why:'If clinicians use the product to evaluate, diagnose, consult, prescribe, treat, or monitor patients remotely, verify the clinician’s Massachusetts license and profession-specific standard of care, consent, documentation, prescribing, and privacy obligations. Section 52.16 addresses health-plan coverage of telehealth and requires carriers to contractually require compliant technology; it is not, by itself, a complete provider-practice authorization. For cross-state care, analyze the state where the patient is physically located.',url:'https://www.mass.gov/doc/211-cmr-5200-managed-care-consumer-protections-and-accreditation-of-carriers/download',when:'clinical'},
+  {topic:'Clinical laboratory licensing and director requirements',authority:'M.G.L. c. 111D, §§ 1, 4, 5, and 7; federal CLIA, 42 U.S.C. § 263a',why:'If the business operates a place that examines specimens derived from the human body, determine whether it is a clinical laboratory under chapter 111D and whether a Massachusetts Department of Public Health license is required. Confirm exemptions, the categories of tests performed, the laboratory director’s qualifications, ownership disclosures, and separate CLIA certification. A device or software vendor that does not operate the testing laboratory may have a different role.',url:'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter111D',when:'facility'},
+  {topic:'Pharmacy, wholesale distribution, and controlled substances',authority:'M.G.L. c. 112, §§ 36A–36E and 38–39; M.G.L. c. 94C; 105 CMR 700.00',why:'If the organization manufactures, compounds, wholesales, distributes, stores, dispenses, or facilitates the dispensing of drugs, identify the exact activity and responsible entity. Massachusetts has distinct licensing or registration provisions for wholesale drug businesses, pharmacies, outsourcing facilities, and compounding; controlled substances add separate registration, security, recordkeeping, and handling requirements. FDA status does not replace state permits.',url:'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter112',when:'drug'}
  ],
  'California':[
   {topic:'Medical information privacy',authority:'Confidentiality of Medical Information Act, Cal. Civ. Code §§ 56–56.37',why:'Determine whether the entity is a provider, health plan, contractor, or another covered recipient of medical information; assess permitted disclosures, authorizations, safeguards, and vendor terms.',url:'https://www.cdii.ca.gov/compliance-and-policy/resources/federal-and-state-health-laws/'},
@@ -131,7 +134,37 @@ function downloadPDF({pathway,answers}){
  const title=value=>{const lines=doc.splitTextToSize(String(value),CW),h=lines.length*17+17;y+=16;ensure(h+8);doc.setFillColor(...light);doc.roundedRect(M,y-12,CW,h,4,4,'F');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...dark);doc.text(lines,M+9,y+1);y+=h+3;};
  const sub=value=>{const lines=doc.splitTextToSize(String(value),CW);ensure(lines.length*13+14);y+=3;doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...teal);doc.text(lines,M,y);y+=lines.length*12+6;};
  const rule=()=>{ensure(18);doc.setDrawColor(218,226,228);doc.line(M,y,W-M,y);y+=10;};
- const table=(rows,widths=[170,358])=>{const pad=5,lh=10.2;rows.forEach((row,ri)=>{const cells=row.map((v,i)=>doc.splitTextToSize(String(v??''),widths[i]-pad*2));const max=Math.max(1,...cells.map(c=>c.length));let off=0;while(off<max){let capacity=Math.floor((BOTTOM-y-2*pad)/lh);if(capacity<1){newPage();capacity=Math.floor((BOTTOM-y-2*pad)/lh);}const count=Math.min(max-off,capacity,58),h=count*lh+pad*2;doc.setFillColor(...(ri===0?light:(ri%2===0?pale:[255,255,255])));doc.roundedRect(M,y,CW,h,2,2,'F');let x=M;cells.forEach((lines,i)=>{const part=lines.slice(off,off+count);doc.setFont('helvetica',ri===0?'bold':i===0?'bold':'normal');doc.setFontSize(7.8);doc.setTextColor(...(ri===0?dark:gray));if(part.length)doc.text(part,x+pad,y+pad+7.4);x+=widths[i];});doc.setDrawColor(224,230,232);doc.line(M,y+h,M+CW,y+h);y+=h;off+=count;if(off<max)newPage();}});y+=8;};
+ const table=(rows,widths=[170,358])=>{
+  const pad=6,lh=11,headerRow=rows[0]||[];
+  const drawRow=(row,ri,offset=0,count=null)=>{
+   const cells=row.map((v,i)=>doc.splitTextToSize(String(v??''),widths[i]-pad*2));
+   const max=Math.max(1,...cells.map(c=>c.length)),n=count??max, h=n*lh+pad*2;
+   doc.setFillColor(...(ri===0?light:(ri%2===0?pale:[255,255,255])));
+   doc.roundedRect(M,y,CW,h,2,2,'F');
+   let x=M;
+   cells.forEach((lines,i)=>{
+    const part=lines.slice(offset,offset+n);
+    doc.setFont('helvetica',ri===0?'bold':i===0?'bold':'normal');
+    doc.setFontSize(8.1);doc.setTextColor(...(ri===0?dark:gray));
+    if(part.length)doc.text(part,x+pad,y+pad+8);
+    x+=widths[i];
+   });
+   doc.setDrawColor(224,230,232);doc.line(M,y+h,M+CW,y+h);y+=h;
+  };
+  const repeatHeader=()=>{if(headerRow.length)drawRow(headerRow,0);};
+  rows.forEach((row,ri)=>{
+   const cells=row.map((v,i)=>doc.splitTextToSize(String(v??''),widths[i]-pad*2));
+   const max=Math.max(1,...cells.map(c=>c.length));let off=0;
+   while(off<max){
+    let capacity=Math.floor((BOTTOM-y-2*pad)/lh);
+    if(capacity<1){newPage();if(ri>0)repeatHeader();capacity=Math.floor((BOTTOM-y-2*pad)/lh);}
+    const count=Math.min(max-off,capacity,48);
+    drawRow(row,ri,off,count);off+=count;
+    if(off<max){newPage();repeatHeader();}
+   }
+  });
+  y+=9;
+ };
  const ranked=type=>[...(decisionContent[type].options||[])].map((o,i)=>({o,i,score:scoreOption(o,answers)})).sort((a,b)=>b.score-a.score||a.i-b.i);
  const laws=pathway==='drug'?[
  ['FDA pathway','FD&C Act §505 / 21 U.S.C. §355 (NDA/ANDA) or PHS Act §351 / 42 U.S.C. §262 (BLA). Confirm product classification, indication, and evidence plan; an IND is not marketing approval.'],
@@ -210,9 +243,34 @@ function downloadPDF({pathway,answers}){
  const needsPrivacy=tech==='digital'||tech==='platform'||tech==='diagnostic'||tech==='device'||['clinical','regulatory','commercial'].includes(answers.stage)||['approved','phase-1','phase-2','phase-3'].includes(answers.stage);
  const relevant=profile.filter(item=>{if(item.when==='drug')return pathway==='drug';if(item.when==='clinical')return isClinical;if(item.when==='privacy')return needsPrivacy;if(item.when==='facility')return ['diagnostic','device'].includes(tech)||pathway==='drug';if(item.when==='entity')return ['health-system','university','established','startup'].includes(answers.company)||!!answers.legalStructure;return true;});
  text('Starting jurisdiction: '+(selectedState||'Not provided')+'. Also check states where the company is formed or operates, and where patients, clinicians, research sites, facilities, labs, manufacturers, customers, or data subjects are located.',{size:8.1,gap:5});
- if(relevant.length)table([['Potential authority','Why to check'],...relevant.slice(0,5).map(item=>[item.topic+'\n'+item.authority+'\n'+item.url,item.why])],[245,283]);
- else{const portal=stateCodePortals[selectedState];table([['Research source','Question to resolve'],['Selected state code',selectedState?(portal||'Official state legislature / code publisher'):'Select a state to identify the correct code'],['Activity-specific review','Identify exact professional, privacy, facility/lab, pharmacy, entity, and licensing rules triggered by actual activities.'],['Cross-state review','Repeat the analysis where patients, clinicians, research sites, facilities, or data subjects are located.']],[180,348]);}
- text('Do not assume HIPAA is the only privacy law or that FDA authorization replaces state licenses. Check definitions, exemptions, current rules, and the company’s actual role.',{size:7.9,gap:6});
+ const stateTrigger=item=>{
+  if(item.when==='drug')return 'Relevant if the organization manufactures, compounds, distributes, stores, dispenses, or otherwise handles a drug or controlled substance.';
+  if(item.when==='clinical')return 'Relevant if the product is used to deliver clinical care, support clinicians, or handle provider-patient records.';
+  if(item.when==='privacy')return 'Relevant if the product collects, stores, uses, discloses, or processes personal or health information.';
+  if(item.when==='facility')return 'Relevant if the company operates a clinical laboratory, testing site, healthcare facility, or performs regulated testing.';
+  if(item.when==='entity')return 'Relevant to the selected organization and legal structure; confirm the entity’s authority and any professional-ownership limits.';
+  return 'Applicability depends on the company’s actual activities, locations, and regulatory role.';
+ };
+ if(relevant.length){
+  relevant.slice(0,6).forEach((item,index)=>{
+   const authorityLines=doc.splitTextToSize('Authority: '+item.authority,CW);
+   const triggerLines=doc.splitTextToSize('When it matters: '+stateTrigger(item),CW);
+   const whyLines=doc.splitTextToSize('Practical review: '+item.why,CW);
+   const urlLines=doc.splitTextToSize('Official source: '+item.url,CW);
+   const estimated=20+authorityLines.length*10.5+triggerLines.length*10.5+whyLines.length*10.5+urlLines.length*9+30;
+   if(y+Math.min(estimated,BOTTOM-TOP)>BOTTOM&&y>TOP+8)newPage();
+   sub((index+1)+'. '+item.topic);
+   text('Authority: '+item.authority,{size:8.1,bold:true,color:dark,gap:3});
+   text('When it matters: '+stateTrigger(item),{size:7.9,color:teal,gap:3});
+   text('Practical review: '+item.why,{size:8.1,gap:3});
+   text('Official source: '+item.url,{size:7.2,color:teal,gap:8});
+   rule();
+  });
+ }else{
+  const portal=stateCodePortals[selectedState];
+  table([['Research source','Question to resolve'],['Selected state code',selectedState?(portal||'Official state legislature / code publisher'):'Select a state to identify the correct code'],['Activity-specific review','Identify the exact professional, privacy, facility/lab, pharmacy, entity, and licensing rules triggered by the company’s actual activities.'],['Cross-state review','Repeat the analysis where patients, clinicians, research sites, facilities, manufacturers, customers, or data subjects are located.']],[180,348]);
+ }
+ text('Do not assume HIPAA is the only privacy law or that FDA authorization replaces state licenses. Check statutory definitions, exemptions, current regulations, and the company’s actual role before relying on this screening summary.',{size:7.9,gap:7});
  title('7. Deal terms to resolve before signing');
  table([['Term','Questions to settle'],['Scope','What product, indication, field, territory, channel, exclusivity, reserved rights, and future improvements are included?'],['Milestones','What deliverables, dates, objective acceptance tests, dependencies, cure periods, and consequences for delay apply?'],['Governance','Who controls development, budgets, clinical/regulatory strategy, manufacturing, publication, and escalation?'],['Economics','Separate upfront cash from contingent milestones/royalties/equity; define triggers, deductions, audits, payment dates, and sublicensing revenue.'],['IP / data / materials','Distinguish background and new IP, improvements, code, know-how, data, samples, regulatory files, prosecution, and access rights.'],['Confidentiality','Define permitted use/recipients, staged disclosure, duration, security, compelled disclosure, return/destruction, and publication review.'],['Regulatory / quality','Assign sponsor/applicant roles, submissions, agency contact, quality agreements, change control, safety reporting, inspections, recalls, and postmarket duties.'],['Liability / exit','Review warranties, indemnities, insurance, caps, breach/cure, termination, reversion, data/material transfer, transition support, and change of control.']],[135,393]);
  title('8. Prepare for an advisor conversation');
